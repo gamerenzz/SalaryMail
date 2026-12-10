@@ -72,14 +72,23 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Restore and Build Release
-        run: msbuild SalaryMail.csproj -t:Restore,Build -p:Configuration=Release
+      - name: Restore NuGet packages
+        run: msbuild SalaryMail.csproj -t:Restore -p:Configuration=Release
+
+      - name: Build Release
+        run: msbuild SalaryMail.csproj -p:Configuration=Release
 
       - name: Prepare Single EXE Artifact
         shell: pwsh
         run: |
+          $exePath = "bin\Release\net472\SalaryMail.exe"
+          $sizeKB = [Math]::Round((Get-Item $exePath).Length / 1KB, 1)
+          Write-Host "Built EXE size: $sizeKB KB"
+          if ((Get-Item $exePath).Length -lt 1MB) {
+            throw "SalaryMail.exe is too small ($sizeKB KB), Costura.Fody did not embed dependencies!"
+          }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item "bin\Release\net472\SalaryMail.exe" "dist\工资表邮件群发工具.exe"
+          Copy-Item $exePath "dist\工资表邮件群发工具.exe"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
