@@ -1,5 +1,25 @@
+# ---- 编译产物 ----
 bin/
 obj/
-dist/
-.vs/
 *.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+# ---- NuGet ----
+packages/
+*.nupkg
+*.snupkg
+
+# ---- Fody ----
+FodyWeavers.xsd
+
+# ---- 其他 ----
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- 本地临时 ----
+SalaryMail-Optimized-old/
