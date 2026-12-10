@@ -1,0 +1,39 @@
+name: Build C# Windows Single EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (for icon generation)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Generate 256x256 icon
+        run: node scripts/make-icon.js
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore and Build Release
+        run: msbuild SalaryMail.csproj -t:Restore,Build -p:Configuration=Release
+
+      - name: Prepare Single EXE Artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "bin\Release\net472\SalaryMail.exe" "dist\工资表邮件群发工具.exe"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: salarymail-csharp-single-exe
+          path: dist/*.exe
+          if-no-files-found: error
